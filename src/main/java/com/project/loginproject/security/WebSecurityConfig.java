@@ -13,21 +13,22 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.project.loginproject.application.UsersService;
+import com.project.loginproject.application.ports.PasswordEncoderPort;
+import com.project.loginproject.application.ports.RoleRepositoryPort;
+import com.project.loginproject.application.ports.UserRepositoryPort;
 
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
 
+	private final ImpUserDetailsService userDetailsService;
+	private final JwtAuthEntryPoint authEntryPoint;
+
 	@Autowired
-	private ImpUserDetailsService userDetailsService;
-
-	private JwtAuthEntryPoint authEntryPoint;
-
-
 	public WebSecurityConfig(ImpUserDetailsService userDetailsService, JwtAuthEntryPoint authEntryPoint) {
 		this.userDetailsService = userDetailsService;
 		this.authEntryPoint = authEntryPoint;
-
 	}
 
 	@Bean
@@ -36,25 +37,30 @@ public class WebSecurityConfig {
 	}
 
 	@Bean
+	public UsersService usersService(UserRepositoryPort userRepository, RoleRepositoryPort roleRepository,
+			PasswordEncoderPort passwordEncoder) {
+		return new UsersService(userRepository, roleRepository, passwordEncoder);
+	}
+
+	@Bean
 	public SecurityFilterChain configure(HttpSecurity http) throws Exception {
 		http.csrf().disable()
-		.exceptionHandling()
-		.authenticationEntryPoint(authEntryPoint)
-		.and()
-		.sessionManagement()
-		.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-		.and()
-		.authorizeHttpRequests()
-		.requestMatchers("/login/signup").permitAll()
-		.requestMatchers("/login/signin").permitAll()
-		.requestMatchers("/login/authorities").permitAll()
-		.requestMatchers("/login/{email}").authenticated()
-		.requestMatchers("/login/{email}").hasAuthority("ADMIN")
-		.and()
-		.httpBasic();
+				.exceptionHandling()
+				.authenticationEntryPoint(authEntryPoint)
+				.and()
+				.sessionManagement()
+				.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+				.and()
+				.authorizeHttpRequests()
+				.requestMatchers("/login/signup").permitAll()
+				.requestMatchers("/login/signin").permitAll()
+				.requestMatchers("/login/authorities").permitAll()
+				.requestMatchers("/login/{email}").authenticated()
+				.requestMatchers("/login/{email}").hasAuthority("ADMIN")
+				.and()
+				.httpBasic();
 
 		http.addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
-
 		return http.build();
 	}
 
