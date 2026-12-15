@@ -43,8 +43,21 @@ class ArchitectureBoundaryTests {
 	}
 
 	@Test
-	@DisplayName("T-11 casos de uso dependem de portas e adaptadores implementam seus contratos")
-	void T11_useCaseAndAdaptersUsePorts() throws IOException {
+	@DisplayName("T-19 domínio não importa entidades")
+	void T19_domainDoesNotImportEntities() throws IOException {
+		Path domainPath = Path.of("src/main/java/com/project/loginproject/domain");
+		try (Stream<Path> files = Files.walk(domainPath)) {
+			for (Path file : (Iterable<Path>) files
+					.filter(path -> path.toString().endsWith(".java"))::iterator) {
+				assertFalse(Files.readString(file).contains("com.project.loginproject.entities"),
+						() -> file + " referencia entidades");
+			}
+		}
+	}
+
+	@Test
+	@DisplayName("T-19 caso de uso depende de portas e adaptadores implementam seus contratos")
+	void T19_useCaseAndAdaptersUsePorts() throws IOException {
 		String useCase = Files.readString(Path.of(
 				"src/main/java/com/project/loginproject/application/usecase/UsersUseCase.java"));
 		String persistenceAdapter = Files.readString(Path.of(

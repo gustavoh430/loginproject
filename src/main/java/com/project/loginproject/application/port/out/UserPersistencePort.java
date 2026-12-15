@@ -13,9 +13,9 @@ public interface UserPersistencePort {
 
 	Boolean existsByEmail(String email);
 
-	UserAccount save(UserAccount user);
-
 	Optional<UserRole> findRoleByName(String name);
+
+	UserAccount save(UserAccount user);
 
 	UserRole saveRole(UserRole role);
 }
