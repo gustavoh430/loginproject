@@ -1,32 +1,28 @@
 package com.project.loginproject.config;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.project.loginproject.application.port.in.UsersOperations;
-import com.project.loginproject.entities.Role;
+import com.project.loginproject.application.port.out.PasswordHashPort;
+import com.project.loginproject.application.port.out.UserPersistencePort;
+import com.project.loginproject.application.usecase.UsersUseCase;
+import com.project.loginproject.domain.model.UserRole;
 
 @Configuration
-public class config implements CommandLineRunner {
+public class config {
 
-	private final UsersOperations usersOperations;
-
-	public config(UsersOperations usersOperations) {
-		this.usersOperations = usersOperations;
+	@Bean
+	UsersOperations usersOperations(UserPersistencePort userPersistence, PasswordHashPort passwordHash) {
+		return new UsersUseCase(userPersistence, passwordHash);
 	}
 
-	@Override
-	public void run(String... args) throws Exception {
-		Set<Role> role = new HashSet<>();
-		Role role1 = new Role(1, "ADMIN");
-		Role role2 = new Role(2, "USER");
-
-		role.add(role1);
-		role.add(role2);
-		usersOperations.saveRole(role1);
-		usersOperations.saveRole(role2);
+	@Bean
+	CommandLineRunner initializeRoles(UsersOperations usersOperations) {
+		return args -> {
+			usersOperations.saveRole(new UserRole(1, "ADMIN"));
+			usersOperations.saveRole(new UserRole(2, "USER"));
+		};
 	}
 }

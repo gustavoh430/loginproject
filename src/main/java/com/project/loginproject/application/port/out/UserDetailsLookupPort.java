@@ -1,8 +1,8 @@
 package com.project.loginproject.application.port.out;
 
-import com.project.loginproject.entities.Users;
+import com.project.loginproject.domain.model.UserAccount;
 
 public interface UserDetailsLookupPort {
 
-	Users findByEmail(String email);
+	UserAccount findByEmail(String email);
 }

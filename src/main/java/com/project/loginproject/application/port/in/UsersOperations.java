@@ -1,22 +1,21 @@
 package com.project.loginproject.application.port.in;
 
-import com.project.loginproject.dto.SetAuthoritiesDTO;
-import com.project.loginproject.entities.Role;
-import com.project.loginproject.entities.Users;
+import com.project.loginproject.domain.model.UserAccount;
+import com.project.loginproject.domain.model.UserRole;
 
 public interface UsersOperations {
 
-	Users findByEmail(String email);
+	UserAccount findByEmail(String email);
 
-	Users findByPassword(String password);
+	UserAccount findByPassword(String password);
 
-	boolean nonNullFields(String users);
+	boolean nonNullFields(String value);
 
-	Boolean existsByEmail(String username);
+	Boolean existsByEmail(String email);
 
-	Users save(Users user);
+	UserAccount save(UserAccount user);
 
-	void SetAuthoritiesService(SetAuthoritiesDTO authorities);
+	void setAuthorities(String email, String role);
 
-	Role saveRole(Role roles);
+	UserRole saveRole(UserRole role);
 }

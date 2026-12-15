@@ -2,20 +2,20 @@ package com.project.loginproject.application.port.out;
 
 import java.util.Optional;
 
-import com.project.loginproject.entities.Role;
-import com.project.loginproject.entities.Users;
+import com.project.loginproject.domain.model.UserAccount;
+import com.project.loginproject.domain.model.UserRole;
 
 public interface UserPersistencePort {
 
-	Users findByEmail(String email);
+	UserAccount findByEmail(String email);
 
-	Users findByPassword(String password);
+	UserAccount findByPassword(String password);
 
 	Boolean existsByEmail(String email);
 
-	Users save(Users user);
+	UserAccount save(UserAccount user);
 
-	Optional<Role> findRoleByName(String name);
+	Optional<UserRole> findRoleByName(String name);
 
-	Role saveRole(Role role);
+	UserRole saveRole(UserRole role);
 }
