@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 class LoginprojectApplicationTests {
 
 	@Test
-	void contextLoads() {
+	void TA_07_contextLoads() {
 	}
 
 }
