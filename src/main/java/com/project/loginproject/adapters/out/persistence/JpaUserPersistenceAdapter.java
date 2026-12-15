@@ -29,38 +29,58 @@ public class JpaUserPersistenceAdapter implements UserPersistencePort, UserDetai
 
 	@Override
 	public UserAccount findByEmail(String email) {
-		return Observability.observe("user.persistence.find_by_email",
+		return Observability.observe("persistence.find_user_by_email",
 				() -> toModel(usersRepository.findByEmail(email)));
 	}
 
 	@Override
 	public UserAccount findByPassword(String password) {
-		return Observability.observe("user.persistence.find_by_password",
+		return Observability.observe("persistence.find_user_by_password",
 				() -> toModel(usersRepository.findByPassword(password)));
 	}
 
 	@Override
 	public Boolean existsByEmail(String email) {
-		return Observability.observe("user.persistence.exists_by_email",
+		return Observability.observe("persistence.exists_by_email",
 				() -> usersRepository.existsByEmail(email));
 	}
 
 	@Override
-	public UserAccount save(UserAccount user) {
-		return Observability.observe("user.persistence.save",
-				() -> toModel(usersRepository.save(toEntity(user))));
-	}
-
-	@Override
 	public Optional<UserRole> findRoleByName(String name) {
-		return Observability.observe("user.persistence.find_role_by_name",
+		return Observability.observe("persistence.find_role_by_name",
 				() -> rolesRepository.findByName(name).map(this::toModel));
 	}
 
 	@Override
+	public UserAccount save(UserAccount user) {
+		return Observability.observe("persistence.save_user", () -> {
+			Users entity = new Users();
+			entity.setId(user.getId());
+			entity.setName(user.getName());
+			entity.setAge(user.getAge());
+			entity.setEmail(user.getEmail());
+			entity.setPassword(user.getPassword());
+
+			List<Role> roles = new ArrayList<>();
+			for (UserRole role : user.getRoles()) {
+				Role persistedRole = rolesRepository.findByName(role.getName())
+						.orElseThrow(() -> new IllegalArgumentException("Role does not exist: " + role.getName()));
+				roles.add(persistedRole);
+			}
+			entity.setRoles(roles);
+
+			return toModel(usersRepository.save(entity));
+		});
+	}
+
+	@Override
 	public UserRole saveRole(UserRole role) {
-		return Observability.observe("user.persistence.save_role",
-				() -> toModel(rolesRepository.save(toEntity(role))));
+		return Observability.observe("persistence.save_role", () -> {
+			Role entity = new Role();
+			entity.setId(role.getId());
+			entity.setName(role.getName());
+			return toModel(rolesRepository.save(entity));
+		});
 	}
 
 	private UserAccount toModel(Users entity) {
@@ -68,44 +88,15 @@ public class JpaUserPersistenceAdapter implements UserPersistencePort, UserDetai
 			return null;
 		}
 
-		List<UserRole> roles = new ArrayList<>();
-		for (Role role : entity.getRoles()) {
-			roles.add(toModel(role));
-		}
+		List<UserRole> roles = entity.getRoles() == null
+				? new ArrayList<>()
+				: entity.getRoles().stream().map(this::toModel).toList();
 
 		return new UserAccount(entity.getId(), entity.getName(), entity.getAge(), entity.getEmail(),
 				entity.getPassword(), roles);
 	}
 
-	private Users toEntity(UserAccount model) {
-		if (model == null) {
-			return null;
-		}
-
-		Users entity = new Users();
-		entity.setId(model.getId());
-		entity.setName(model.getName());
-		entity.setAge(model.getAge());
-		entity.setEmail(model.getEmail());
-		entity.setPassword(model.getPassword());
-
-		List<Role> roles = new ArrayList<>();
-		for (UserRole role : model.getRoles()) {
-			roles.add(toEntity(role));
-		}
-		entity.setRoles(roles);
-
-		return entity;
-	}
-
-	private UserRole toModel(Role entity) {
-		return new UserRole(entity.getId(), entity.getName());
-	}
-
-	private Role toEntity(UserRole model) {
-		Role entity = new Role();
-		entity.setId(model.getId());
-		entity.setName(model.getName());
-		return entity;
+	private UserRole toModel(Role role) {
+		return new UserRole(role.getId(), role.getName());
 	}
 }

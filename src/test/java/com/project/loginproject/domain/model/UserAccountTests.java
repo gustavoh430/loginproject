@@ -2,7 +2,10 @@ package com.project.loginproject.domain.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.ParameterizedType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,5 +28,16 @@ class UserAccountTests {
 		assertEquals("hash", user.getPassword());
 		assertEquals(List.of(role), user.getRoles());
 		assertNotSame(roles, user.getRoles());
+	}
+
+	@Test
+	@DisplayName("T-12 domínio representa papéis por UserRole sem tipos de entidade")
+	void T12_domainModelContainsOnlyCoreTypes() throws NoSuchFieldException {
+		Field rolesField = UserAccount.class.getDeclaredField("roles");
+		ParameterizedType rolesType = (ParameterizedType) rolesField.getGenericType();
+
+		assertEquals(UserRole.class, rolesType.getActualTypeArguments()[0]);
+		assertTrue(List.of(UserAccount.class.getDeclaredFields()).stream()
+				.noneMatch(field -> field.getType().getName().startsWith("com.project.loginproject.entities.")));
 	}
 }

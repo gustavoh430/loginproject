@@ -3,7 +3,10 @@ package com.project.loginproject.entities;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import jakarta.persistence.*;
@@ -23,11 +26,9 @@ public class Users implements UserDetails {
 	private String password;
 	private String passwordConfirm;
 
-
-
 	public Users() {
 	}
-	
+
 	public Long getId() {
 		return id;
 	}
@@ -73,17 +74,18 @@ public class Users implements UserDetails {
 	private List<Role> roles = new ArrayList<Role>();
 
 	public List<Role> getRoles() {
-		return (List<Role>) roles;
+		return roles;
 	}
 
+	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		// TODO Auto-generated method stub
-		return this.roles;
-
+		return roles.stream()
+				.map(role -> new SimpleGrantedAuthority(role.getName()))
+				.collect(Collectors.toList());
 	}
 
 	public void setRoles(List<Role> list) {
-		this.roles = (List<Role>) list;
+		this.roles = list;
 	}
 
 	@Transient
@@ -93,32 +95,26 @@ public class Users implements UserDetails {
 
 	@Override
 	public String getUsername() {
-		// TODO Auto-generated method stub
 		return this.name;
 	}
 
 	@Override
 	public boolean isAccountNonExpired() {
-		// TODO Auto-generated method stub
 		return true;
 	}
 
 	@Override
 	public boolean isAccountNonLocked() {
-		// TODO Auto-generated method stub
 		return true;
 	}
 
 	@Override
 	public boolean isCredentialsNonExpired() {
-		// TODO Auto-generated method stub
 		return true;
 	}
 
 	@Override
 	public boolean isEnabled() {
-		// TODO Auto-generated method stub
 		return true;
 	}
-
 }
