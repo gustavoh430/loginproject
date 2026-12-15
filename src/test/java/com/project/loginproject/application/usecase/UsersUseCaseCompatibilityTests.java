@@ -52,9 +52,11 @@ class UsersUseCaseCompatibilityTests {
 	}
 
 	@Test
-	@DisplayName("T-01/T-06 detecta campo vazio e aceita valor preenchido")
-	void T01_T06_validatesBlankAndNonBlankValues() {
+	@DisplayName("TA-01 RN-1 caracteriza valores vazios, em branco e o primeiro valor não vazio")
+	void TA01_validatesBlankAndFirstNonBlankValues() {
+		assertTrue(useCase.nonNullFields(""));
 		assertTrue(useCase.nonNullFields(" "));
+		assertFalse(useCase.nonNullFields("a"));
 		assertFalse(useCase.nonNullFields("valor"));
 	}
 
