@@ -11,6 +11,16 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.GrantedAuthority;
+
+import com.project.loginproject.adapters.out.persistence.JpaUserPersistenceAdapter;
+import com.project.loginproject.adapters.out.security.SpringPasswordHashAdapter;
+import com.project.loginproject.application.port.out.PasswordHashPort;
+import com.project.loginproject.application.port.out.UserDetailsLookupPort;
+import com.project.loginproject.application.port.out.UserPersistencePort;
+import com.project.loginproject.domain.model.UserAccount;
+import com.project.loginproject.entities.Role;
+import com.project.loginproject.entities.Users;
 
 class ArchitectureBoundaryTests {
 
@@ -70,5 +80,15 @@ class ArchitectureBoundaryTests {
 		assertFalse(useCase.contains("PasswordEncoder"));
 		assertTrue(persistenceAdapter.contains("implements UserPersistencePort, UserDetailsLookupPort"));
 		assertTrue(passwordAdapter.contains("implements PasswordHashPort"));
+	}
+
+	@Test
+	@DisplayName("T-19 adaptadores implementam portas e entidades não são modelos de domínio")
+	void T19_adaptersImplementPortsAndEntitiesAreSeparate() {
+		assertTrue(UserPersistencePort.class.isAssignableFrom(JpaUserPersistenceAdapter.class));
+		assertTrue(UserDetailsLookupPort.class.isAssignableFrom(JpaUserPersistenceAdapter.class));
+		assertTrue(PasswordHashPort.class.isAssignableFrom(SpringPasswordHashAdapter.class));
+		assertFalse(UserAccount.class.isAssignableFrom(Users.class));
+		assertFalse(GrantedAuthority.class.isAssignableFrom(Role.class));
 	}
 }

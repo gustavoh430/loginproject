@@ -1,5 +1,7 @@
 package com.project.loginproject.domain.model;
 
+import java.util.Objects;
+
 public class UserRole {
 
 	private Integer id;
@@ -27,5 +29,22 @@ public class UserRole {
 
 	public void setName(String name) {
 		this.name = name;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) {
+			return true;
+		}
+		if (!(other instanceof UserRole)) {
+			return false;
+		}
+		UserRole userRole = (UserRole) other;
+		return Objects.equals(id, userRole.id) && Objects.equals(name, userRole.name);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(id, name);
 	}
 }
