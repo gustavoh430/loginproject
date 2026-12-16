@@ -33,8 +33,8 @@ class UsersUseCaseCompatibilityTests {
 	private UsersUseCase useCase;
 
 	@Test
-	@DisplayName("T-01/T-06 cadastro codifica a senha, atribui USER e salva")
-	void T01_T06_signupDelegatesObservedOperations() {
+	@DisplayName("T-16 cadastro codifica a senha, atribui USER e salva")
+	void T16_signupDelegatesObservedOperations() {
 		UserAccount user = new UserAccount();
 		user.setPassword("raw");
 		UserRole role = new UserRole(2, "USER");
@@ -52,8 +52,8 @@ class UsersUseCaseCompatibilityTests {
 	}
 
 	@Test
-	@DisplayName("TA-01 RN-1 caracteriza valores vazios, em branco e o primeiro valor não vazio")
-	void TA01_validatesBlankAndFirstNonBlankValues() {
+	@DisplayName("T-16 valida valores vazios, em branco e o primeiro valor não vazio")
+	void T16_validatesBlankAndFirstNonBlankValues() {
 		assertTrue(useCase.nonNullFields(""));
 		assertTrue(useCase.nonNullFields(" "));
 		assertFalse(useCase.nonNullFields("a"));
@@ -61,8 +61,8 @@ class UsersUseCaseCompatibilityTests {
 	}
 
 	@Test
-	@DisplayName("T-01/T-06 delega verificação de e-mail")
-	void T01_T06_checksWhetherEmailExists() {
+	@DisplayName("T-16 delega verificação de e-mail")
+	void T16_checksWhetherEmailExists() {
 		when(persistence.existsByEmail("user@example.test")).thenReturn(true);
 
 		assertTrue(useCase.existsByEmail("user@example.test"));
@@ -70,8 +70,18 @@ class UsersUseCaseCompatibilityTests {
 	}
 
 	@Test
-	@DisplayName("T-01/T-06 atribui papel e persiste usuário")
-	void T01_T06_changesUserAuthorities() {
+	@DisplayName("T-16 delega busca de usuário por e-mail")
+	void T16_findsUserByEmail() {
+		UserAccount user = new UserAccount();
+		when(persistence.findByEmail("user@example.test")).thenReturn(user);
+
+		assertEquals(user, useCase.findByEmail("user@example.test"));
+		verify(persistence).findByEmail("user@example.test");
+	}
+
+	@Test
+	@DisplayName("T-16 atribui papel e persiste usuário")
+	void T16_changesUserAuthorities() {
 		UserRole role = new UserRole(1, "ADMIN");
 		UserAccount user = new UserAccount();
 		when(persistence.findRoleByName("ADMIN")).thenReturn(Optional.of(role));
@@ -85,8 +95,8 @@ class UsersUseCaseCompatibilityTests {
 	}
 
 	@Test
-	@DisplayName("T-01/T-06 delega salvamento de papel")
-	void T01_T06_savesRole() {
+	@DisplayName("T-16 delega salvamento de papel")
+	void T16_savesRole() {
 		UserRole role = new UserRole(1, "ADMIN");
 		when(persistence.saveRole(role)).thenReturn(role);
 
@@ -95,8 +105,8 @@ class UsersUseCaseCompatibilityTests {
 	}
 
 	@Test
-	@DisplayName("T-01/T-06 delega busca de usuário pela senha")
-	void T01_T06_findsUserByPassword() {
+	@DisplayName("T-16 delega busca de usuário pela senha")
+	void T16_findsUserByPassword() {
 		UserAccount user = new UserAccount();
 		when(persistence.findByPassword("encoded")).thenReturn(user);
 

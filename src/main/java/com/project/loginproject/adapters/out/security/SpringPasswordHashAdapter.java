@@ -17,6 +17,6 @@ public class SpringPasswordHashAdapter implements PasswordHashPort {
 
 	@Override
 	public String encode(String rawPassword) {
-		return Observability.observe("security.encode_password", () -> passwordEncoder.encode(rawPassword));
+		return Observability.observe("security.password.encode", () -> passwordEncoder.encode(rawPassword));
 	}
 }

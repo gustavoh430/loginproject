@@ -11,13 +11,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 class SpringPasswordHashAdapterTests {
 
 	@Test
-	@DisplayName("T-15 delega codificação ao PasswordEncoder")
+	@DisplayName("T-15 delega a codificação ao PasswordEncoder")
 	void T15_encodeDelegatesToPasswordEncoder() {
-		PasswordEncoder encoder = org.mockito.Mockito.mock(PasswordEncoder.class);
-		when(encoder.encode("raw")).thenReturn("encoded");
-		SpringPasswordHashAdapter adapter = new SpringPasswordHashAdapter(encoder);
+		PasswordEncoder passwordEncoder = org.mockito.Mockito.mock(PasswordEncoder.class);
+		when(passwordEncoder.encode("raw")).thenReturn("encoded");
+		SpringPasswordHashAdapter adapter = new SpringPasswordHashAdapter(passwordEncoder);
 
 		assertEquals("encoded", adapter.encode("raw"));
-		verify(encoder).encode("raw");
+		verify(passwordEncoder).encode("raw");
 	}
 }
