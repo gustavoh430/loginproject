@@ -3,18 +3,25 @@
 ## Visão geral
 
 O `loginproject` é uma aplicação Java 17 com Maven e Spring Boot. O `pom.xml`
-confirma Spring Boot 3.0.13; portanto, a versão 3.0.2 mencionada anteriormente
-neste documento estava desatualizada. O `README.md` ainda descreve uma
-organização em camadas lógicas, enquanto o código consultado contém portas de
-entrada, casos de uso e modelos de domínio, além de componentes HTTP, JPA,
-segurança e observabilidade.
+confirma Spring Boot 3.2.11; a versão 3.0.13 mencionada anteriormente neste
+documento estava desatualizada. O `README.md` ainda descreve uma organização
+em camadas lógicas, enquanto a arquitetura registrada para a aplicação contém
+portas de entrada, casos de uso e modelos de domínio, além de componentes HTTP,
+JPA, segurança e observabilidade.
 
 A demanda CORE-3 separa o núcleo das bordas por portas e adaptadores (HU-01,
 HU-02; ADR-01, ADR-03). A implementação relaciona essa mudança a testes de
-limites e compatibilidade (T-01 a T-11), mas a equivalência com uma baseline
+limites e compatibilidade (T-01 a T-20), mas a equivalência com uma baseline
 anterior não foi comprovada (HU-03, RN-1; ADR-02). Os critérios arquiteturais
 registrados para Q-1 são provisórios (suposição); não se deve declarar
 conformidade final sem validar esses critérios.
+
+A correção desta etapa implementa `equals` e `hashCode` em
+`domain.model.UserRole`, comparando conjuntamente `id` e `name`. Instâncias
+distintas com os mesmos valores são iguais e têm o mesmo hash; se qualquer um
+dos campos diferir, não são iguais (T-14). A alteração não modifica os campos
+do modelo nem declara mudanças intencionais nos contratos HTTP ou nos
+mapeamentos JPA (HU-03, RN-1; RNF-02).
 
 ## Módulos e responsabilidades
 
@@ -27,7 +34,8 @@ conformidade final sem validar esses critérios.
   Instrumenta operações com `Observability.observe`.
 - **Domínio — `domain.model.UserAccount` e `UserRole`:** modelos Java de
   usuário e papel, sem anotações JPA ou imports de Spring nos arquivos
-  consultados.
+  consultados. `UserRole.equals` e `UserRole.hashCode` usam os valores de
+  `id` e `name` (T-14).
 - **Adaptador HTTP — `resources.UsersResource`:** expõe as operações REST,
   encaminha operações de usuário a `UsersOperations` e usa
   `AuthenticationManager` e `JWTGenerator` no login. Os DTOs HTTP incluem
@@ -57,25 +65,26 @@ conformidade final sem validar esses critérios.
 ### Portas e adaptadores de saída: verificação pendente
 
 `UsersUseCase`, `config.config` e `security.ImpUserDetailsService` importam
-`UserPersistencePort`, `PasswordHashPort` e `UserDetailsLookupPort`. Entretanto,
-esses arquivos e os adaptadores correspondentes não aparecem na relação de
-arquivos fornecida para esta documentação. Ao mesmo tempo,
-`ArchitectureBoundaryTests` referencia os caminhos
+`UserPersistencePort`, `PasswordHashPort` e `UserDetailsLookupPort`.
+`ArchitectureBoundaryTests` referencia
 `adapters/out/persistence/JpaUserPersistenceAdapter.java` e
 `adapters/out/security/SpringPasswordHashAdapter.java`, e verifica que
 implementam as portas esperadas.
 
-Assim, não é possível confirmar, com os arquivos consultados, a presença
-dessas implementações nem a composição completa dos beans. Confirmar os
-arquivos e executar os testes antes de considerar a integração de persistência,
-busca de usuário e hash de senha verificada (T-03 a T-05, T-11; risco R-04 do
+A relação de arquivos consultada para esta atualização não lista os adaptadores
+nem `JpaUserPersistenceAdapterTests`. A implementação aprovada informa que os
+testes de `JpaUserPersistenceAdapterTests` passaram após a correção de T-14.
+Essa evidência é um resultado reportado pela implementação, não uma confirmação
+independente da presença dos arquivos nesta consulta. Confirmar os arquivos e
+a composição dos beans antes de considerar a integração de persistência, busca
+de usuário e hash de senha verificada (T-03 a T-05, T-11; risco R-04 do
 Solution Design).
 
 A relação de arquivos fornecida não inclui `services.UsersService`.
 `config.config` compõe `UsersOperations` com `UsersUseCase`, e
-`LoginprojectApplicationTests` contém um teste unitário de `UsersUseCase`
-(T-10). Isso não comprova, por si só, a remoção de toda implementação
-duplicada na branch (ADR-04).
+`LoginprojectApplicationTests` verifica a implementação da porta com
+`UsersUseCase` (T-10). Isso não comprova, por si só, a remoção de toda
+implementação duplicada na branch (ADR-04).
 
 ## Fluxos principais
 
@@ -109,8 +118,8 @@ dos filtros de segurança.
 `config.config` fornece o bean `UsersOperations` criado com `UsersUseCase`.
 Seu `CommandLineRunner` tenta salvar os papéis `ADMIN` e `USER` usando a porta
 de entrada. A inicialização da aplicação também depende dos beans das portas
-de saída importadas pela configuração; sua presença não pôde ser confirmada
-na relação de arquivos fornecida.
+de saída importadas pela configuração; a presença de todos os adaptadores não
+foi confirmada na relação de arquivos consultada.
 
 ```mermaid
 flowchart LR
@@ -151,7 +160,7 @@ flowchart LR
 | `UsersResource` | `UsersOperations` | Chamada interna | Operações de usuário e papéis. |
 | `UsersResource` | Spring Security e `JWTGenerator` | Chamada interna | Autenticação e geração de token no login. |
 | `ImpUserDetailsService` | `UserDetailsLookupPort` | Chamada interna | Conta e papéis usados na autenticação. |
-| Portas de saída | Implementações correspondentes | Chamada interna; implementação a confirmar | Persistência, busca para autenticação e codificação de senha. |
+| Portas de saída | Implementações correspondentes | Chamada interna; presença dos adaptadores a confirmar nesta consulta | Persistência, busca para autenticação e codificação de senha. |
 | Persistência JPA | MySQL | Spring Data JPA | Entidades `Users` e `Role`. |
 
 ## Dados
@@ -203,7 +212,7 @@ final com arquitetura hexagonal ou SOLID sem confirmação de PO e TL:
 `ArchitectureBoundaryTests` verifica imports proibidos nos pacotes
 `domain` e `application` e inspeciona o uso de portas e adaptadores. A
 execução do teste e a presença de todos os arquivos referenciados não foram
-confirmadas (HU-01, HU-02; RNF-01; T-11).
+confirmadas nesta consulta (HU-01, HU-02; RNF-01; T-11).
 
 ### ADR-04 — Manter uma única implementação da porta de entrada
 
@@ -223,6 +232,9 @@ confirmada antes de declarar que a composição não tem duplicidade.
   Dados pessoais e obrigações regulatórias não foram confirmados.
 - **RNF-04:** não há metas aprovadas de latência ou disponibilidade; não
   introduzir chamadas de rede adicionais.
+- **T-14:** `UserRole` compara por `id` e `name`; o hash é consistente com
+  essa igualdade. A alteração é interna ao modelo de domínio e não muda os
+  campos do modelo.
 
 Permanecem em aberto: **Q-1**, critérios de conformidade hexagonal e SOLID;
 **Q-2**, baseline e evidência para confirmar preservação; **Q-3**, dados
@@ -231,9 +243,9 @@ resolvidas sem resposta de PO/TL.
 
 ## Como rodar e testar
 
-O `pom.xml` confirma Java 17, Spring Boot 3.0.13 e Maven. Com Java 17 instalado,
+O `pom.xml` confirma Java 17, Spring Boot 3.2.11 e Maven. Com Java 17 instalado,
 os comandos Maven Wrapper a seguir são instruções de execução padrão
-(suposição; a execução não foi fornecida):
+(suposição):
 
 - Linux/macOS: `./mvnw test`
 - Windows: `mvnw.cmd test`
@@ -242,10 +254,17 @@ os comandos Maven Wrapper a seguir são instruções de execução padrão
 
 A configuração atual aponta para MySQL local em `application.properties`.
 A aplicação depende de uma instância MySQL compatível e dos beans das portas
-de saída. A inicialização e a execução dos testes não foram comprovadas nesta
-documentação. Os testes listados para a demanda incluem
-`UsersResourceCompatibilityTests`, `UsersUseCaseCompatibilityTests`,
-`ArchitectureBoundaryTests`, `ConfigTests`, `UserAccountTests`,
-`UserRoleTests` e `ImpUserDetailsServiceTests`; a existência de arquivos de
-teste não demonstra que tenham passado. A caracterização indicada para T-01
-não substitui uma baseline anterior executada.
+de saída. A inicialização local não foi comprovada nesta documentação.
+
+A implementação aprovada reporta execução de `./mvnw -q -B test` com 33 testes,
+0 falhas, 0 erros e 0 ignorados, e execução de
+`./mvnw -q -B -DskipTests package` com sucesso. Esse resultado é o informado
+para a implementação, não uma execução feita durante esta atualização
+documental.
+
+Para T-14, `UserRoleTests` verifica igualdade e hash para papéis com os mesmos
+valores, desigualdade quando `id` ou `name` diferem, identidade do objeto,
+comparação com `null` e papéis com campos nulos. A implementação também
+reporta que os cinco casos de comparação em `JpaUserPersistenceAdapterTests`
+passaram após a correção; a presença desse teste não foi confirmada na relação
+de arquivos consultada.
