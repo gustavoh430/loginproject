@@ -13,6 +13,7 @@ import com.project.loginproject.domain.model.UserAccount;
 import com.project.loginproject.domain.model.UserRole;
 import com.project.loginproject.entities.Role;
 import com.project.loginproject.entities.Users;
+import com.project.loginproject.observability.Observability;
 import com.project.loginproject.repositories.RolesRepository;
 import com.project.loginproject.repositories.UsersRepository;
 
@@ -30,40 +31,47 @@ public class JpaUserPersistenceAdapter implements UserPersistencePort, UserDetai
 	@Override
 	@Transactional(readOnly = true)
 	public UserAccount findByEmail(String email) {
-		return toModel(usersRepository.findByEmail(email));
+		return Observability.observe("persistence.user.find_by_email",
+				() -> toModel(usersRepository.findByEmail(email)));
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public UserAccount findByPassword(String password) {
-		return toModel(usersRepository.findByPassword(password));
+		return Observability.observe("persistence.user.find_by_password",
+				() -> toModel(usersRepository.findByPassword(password)));
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public Boolean existsByEmail(String email) {
-		return usersRepository.existsByEmail(email);
+		return Observability.observe("persistence.user.exists_by_email",
+				() -> usersRepository.existsByEmail(email));
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<UserRole> findRoleByName(String name) {
-		return rolesRepository.findByName(name).map(this::toModel);
+		return Observability.observe("persistence.role.find_by_name",
+				() -> rolesRepository.findByName(name).map(this::toModel));
 	}
 
 	@Override
 	@Transactional
 	public UserAccount save(UserAccount user) {
-		return toModel(usersRepository.save(toEntity(user)));
+		return Observability.observe("persistence.user.save",
+				() -> toModel(usersRepository.save(toEntity(user))));
 	}
 
 	@Override
 	@Transactional
 	public UserRole saveRole(UserRole role) {
-		Role entity = new Role();
-		entity.setId(role.getId());
-		entity.setName(role.getName());
-		return toModel(rolesRepository.save(entity));
+		return Observability.observe("persistence.role.save", () -> {
+			Role entity = new Role();
+			entity.setId(role.getId());
+			entity.setName(role.getName());
+			return toModel(rolesRepository.save(entity));
+		});
 	}
 
 	private UserAccount toModel(Users entity) {

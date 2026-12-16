@@ -6,18 +6,28 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+@ExtendWith(MockitoExtension.class)
 class SpringPasswordHashAdapterTests {
 
-	@Test
-	@DisplayName("T-15 delega a codificação ao PasswordEncoder")
-	void T15_encodeDelegatesToPasswordEncoder() {
-		PasswordEncoder passwordEncoder = org.mockito.Mockito.mock(PasswordEncoder.class);
-		when(passwordEncoder.encode("raw")).thenReturn("encoded");
-		SpringPasswordHashAdapter adapter = new SpringPasswordHashAdapter(passwordEncoder);
+	@Mock
+	private PasswordEncoder passwordEncoder;
 
-		assertEquals("encoded", adapter.encode("raw"));
-		verify(passwordEncoder).encode("raw");
+	@InjectMocks
+	private SpringPasswordHashAdapter adapter;
+
+	@Test
+	@DisplayName("T-15 delega a codificação da senha ao PasswordEncoder")
+	void T15_encodeDelegatesToPasswordEncoder() {
+		when(passwordEncoder.encode("senha de teste")).thenReturn("hash de teste");
+
+		assertEquals("hash de teste", adapter.encode("senha de teste"));
+
+		verify(passwordEncoder).encode("senha de teste");
 	}
 }
